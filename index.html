@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAFE DAY | Cyber Edition</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Cyber Toast Prompt -->
+  <div id="toast" class="toast">Item added to cart!</div>
+
+  <!-- Hero Landing Page (Visible Initially) -->
+  <section class="hero-section" id="hero-page">
+    <div class="hero-content">
+      <h1 class="hero-logo">CAFE <span>DAY</span></h1>
+      <p class="hero-subtitle">WELCOME TO THE FUTURE OF ARTISANAL BREWS AND GOURMET BITES.</p>
+      <p class="hero-desc">Experience real-time interactive ordering, futuristic flavors, and seamless digital pick-ups.</p>
+      <button class="hero-order-btn" onclick="goToOrderPage()">ORDER NOW</button>
+    </div>
+  </section>
+
+  <!-- Full Ordering Page Container (Hidden Initially) -->
+  <div id="order-page" class="order-page-container" style="display: none;">
+    
+    <!-- Navbar Header -->
+    <header class="navbar">
+      <div class="logo" onclick="goToHeroPage()" style="cursor: pointer;">CAFE <span>DAY</span></div>
+      
+      <div class="search-container">
+        <input type="text" id="search-input" placeholder="SEARCH ITEM OR CODE..." oninput="renderMenu()">
+      </div>
+
+      <!-- Mobile-only cart trigger -->
+      <button class="cart-btn mobile-cart-btn" onclick="toggleCart(true)">
+        CART [<span class="cart-count-badge">0</span>]
+      </button>
+    </header>
+
+    <!-- Split Screen Container for Desktop Wide Screens -->
+    <div class="app-layout">
+      
+      <!-- Left Menu Column (Shows 2 Cards Side-by-Side on Desktop) -->
+      <main class="main-container">
+        <div id="categories-wrapper">
+          <!-- Injected via JavaScript -->
+        </div>
+      </main>
+
+      <!-- Right Column: Real-Time Dynamic Cart Panel (Desktop) -->
+      <aside class="desktop-cart-panel">
+        <div class="cart-header">
+          <h2>// REAL-TIME CART</h2>
+          <span class="cyber-badge">[<span class="cart-count-badge">0</span> ITEMS]</span>
+        </div>
+        <div class="cart-items desktop-cart-items">
+          <!-- Injected via JS -->
+        </div>
+        <div class="cart-footer">
+          <div class="total-row">
+            <span>TOTAL AMOUNT:</span>
+            <span class="cart-total-val">₹0</span>
+          </div>
+          <button class="checkout-btn" onclick="openPaymentModal()">PLACE ORDER</button>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- Mobile Cart Drawer -->
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart(false)"></div>
+    <aside class="cart-drawer" id="cart-drawer">
+      <div class="cart-header">
+        <h2>// YOUR ORDER</h2>
+        <button class="close-btn" onclick="toggleCart(false)">&times;</button>
+      </div>
+      <div class="cart-items mobile-cart-items">
+        <!-- Injected via JS -->
+      </div>
+      <div class="cart-footer">
+        <div class="total-row">
+          <span>TOTAL AMOUNT:</span>
+          <span class="cart-total-val">₹0</span>
+        </div>
+        <button class="checkout-btn" onclick="openPaymentModal()">PLACE ORDER</button>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Step 1: Payment Method Modal -->
+  <div class="modal" id="payment-modal">
+    <div class="modal-content">
+      <div class="logo modal-logo">CAFE <span>DAY</span></div>
+      <h2>// SELECT PAYMENT METHOD</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1.2rem; font-size:0.9rem;">Choose how you wish to settle your order balance.</p>
+      
+      <div class="payment-selection-box">
+        <label class="payment-option">
+          <input type="radio" name="payment-method" value="online" checked>
+          <span>ONLINE PAYMENT (UPI / CARD)</span>
+        </label>
+        <label class="payment-option">
+          <input type="radio" name="payment-method" value="cash">
+          <span>CASH AT COUNTER</span>
+        </label>
+      </div>
+
+      <div class="modal-actions" style="margin-top: 1.5rem;">
+        <button class="print-btn" onclick="confirmPaymentAndComplete()">CONFIRM & PAY</button>
+        <button class="close-modal-btn" onclick="closePaymentModal()">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Confirmation & Printable Receipt Modal -->
+  <div class="modal" id="order-modal">
+    <div class="modal-content">
+      
+      <!-- Top Centered Cafe Logo -->
+      <div class="logo modal-logo">CAFE <span>DAY</span></div>
+      
+      <div class="success-icon">&#10004;</div>
+      <h2 id="modal-title">ORDER CONFIRMED</h2>
+      <p id="modal-subtitle">Present this token at the counter for pickup.</p>
+      
+      <div class="ticket" id="printable-ticket">
+        <div class="ticket-header-logo">CAFE DAY</div>
+        <div class="ticket-row"><span>ORDER ID:</span> <strong id="ticket-id">#CD-0000</strong></div>
+        <div class="ticket-row"><span>PAYMENT:</span> <strong id="ticket-payment">Paid Online</strong></div>
+        <hr class="ticket-divider">
+        
+        <!-- Scrollable Table Grid Wrapper for Items -->
+        <div class="receipt-table-wrapper">
+          <table class="receipt-grid">
+            <thead>
+              <tr>
+                <th>ITEM</th>
+                <th class="txt-center">QTY</th>
+                <th class="txt-right">PRICE</th>
+                <th class="txt-right">TOTAL</th>
+              </tr>
+            </thead>
+            <tbody id="ticket-grid-body">
+              <!-- Injected via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <hr class="ticket-divider">
+        <div class="ticket-row total-ticket"><span>GRAND TOTAL:</span> <strong id="ticket-total">₹0</strong></div>
+      </div>
+      
+      <div class="modal-actions">
+        <button class="print-btn" onclick="window.print()">PRINT PRINTED RECEIPT</button>
+        <button class="close-modal-btn" onclick="closeModal()">BACK TO MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
